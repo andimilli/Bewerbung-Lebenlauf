@@ -1,6 +1,6 @@
 # Lebenslauf-Anpasser
 
-Passt einen Lebenslauf (PDF, DOCX, TXT) an eine Stellenanzeige an und exportiert ihn als Word oder PDF.
+Passt einen Lebenslauf (PDF, DOCX, TXT) an eine Stellenanzeige an und exportiert ihn als PDF (Layout mit Seitenleiste, Foto und Zeitleiste) oder als einfache Word-Datei.
 
 ## Wichtig
 
@@ -14,3 +14,5 @@ Der API-Schlüssel darf nie in dieses Repository.
 - `index.html`: die komplette App
 
 Die Stellenanzeige wird als Text eingefügt. Der Link wird nicht automatisch ausgelesen.
+
+Schrift: Teilmenge von Carlito (SIL Open Font License), in `index.html` eingebettet.
