@@ -13,6 +13,7 @@ Der API-Schlüssel darf nie in dieses Repository.
 
 - `index.html`: die komplette App
 
-Die Stellenanzeige wird als Text eingefügt. Der Link wird nicht automatisch ausgelesen.
+Die Stellenanzeige wird über den Link gelesen. Das klappt nur, wenn die App in der Claude-Desktop-App geöffnet ist (sie nutzt dort den eingebauten Browser).
+Sonst oder bei Seiten hinter einem Login öffnet sich das Feld „Anzeigentext stattdessen einfügen“.
 
 Schrift: Teilmenge von Carlito (SIL Open Font License), in `index.html` eingebettet.
