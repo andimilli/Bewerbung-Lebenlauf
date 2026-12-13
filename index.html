@@ -64,8 +64,8 @@ details .hint{margin-top:8px}
 .empty p{margin:0;max-width:36ch;text-align:center;color:#5a6272;font-size:14px}
 .sheet{width:min(100%,300px);aspect-ratio:210/297;display:flex;flex-direction:column;gap:3.5%;padding:9% 9%;border:1px solid var(--paper-line);overflow:hidden;background:#fff}
 .sheet b{display:block;height:4px;border-radius:2px;background:#d3d8e2;flex:none}
-.sheet b.n{width:55%;height:11px;background:#1f2430}
-.sheet b.h{width:34%;background:#1f4e8c;margin-top:5%}
+.sheet b.n{width:auto;height:46px;border-radius:0;margin:-12% -12% 0;background:#0f5c6e;border-bottom:3px solid #e8684a}
+.sheet b.h{width:auto;height:8px;background:#e9f4f5;border-left:4px solid #e8684a;margin-top:4%}
 .sheet b.s{width:72%}
 .pages{display:flex;flex-direction:column;gap:14px}
 .pages canvas{width:100%;height:auto;border-radius:3px;box-shadow:var(--shadow)}
@@ -365,26 +365,31 @@ async function makePdf(){
   const dot=(p,x,y,r,c)=>p.drawCircle({x:x*K,y:(H-y)*K,size:r*K,color:col(c)});
 
   const face=photo?await pdf.embedPng(pngBytes(roundPhoto(photo))):null;
-  const INK="#1f2430", GREY="#5b6272", ACCENT="#1f4e8c", RULE="#d5dbe6";
+  const INK="#1f2430", GREY="#5b6272", ACCENT="#0f5c6e", WARM="#e8684a", RULE="#cfe3e6", TINT="#e9f4f5";
+  const box=(x,top,w,h,c)=>page.drawRectangle({x:x*K,y:(H-top-h)*K,width:w*K,height:h*K,color:col(c)});
   const LEFT=20, RIGHT=190, W=RIGHT-LEFT, BOTTOM=278;
   let page, y;
-  const newPage=()=>{ page=pdf.addPage([210*K,H*K]); y=22; };
+  const newPage=()=>{ page=pdf.addPage([210*K,H*K]); box(0,0,210,4,ACCENT); box(0,4,210,1.2,WARM); y=22; };
   const room=h=>{ if(y+h>BOTTOM) newPage(); };
   const para=(t,o,x=LEFT,w=W,h=5,bullet)=>wrap(t,w,o).forEach((z,i)=>{
-    room(h); if(bullet&&!i) dot(page,x-3,y-1.2,.6,ACCENT); text(page,z,x,y,o); y+=h;
+    room(h); if(bullet&&!i) dot(page,x-3,y-1.2,.7,WARM); text(page,z,x,y,o); y+=h;
   });
-  const heading=t=>{ room(24); y+=4; text(page,safe(t).toUpperCase(),LEFT,y,{f:B,s:11.5,cs:1,c:ACCENT}); line(page,LEFT,y+2.4,RIGHT,y+2.4,RULE); y+=9; };
+  const heading=t=>{ room(24); y+=4; box(LEFT,y-5,W,7.4,TINT); box(LEFT,y-5,1.6,7.4,WARM); text(page,safe(t).toUpperCase(),LEFT+4.5,y,{f:B,s:11.5,cs:1,c:ACCENT}); y+=8.5; };
 
-  /* Kopf */
+  /* Kopf: farbige Fläche, Höhe richtet sich nach dem Inhalt */
   newPage();
   const headW=face?W-40:W;
-  if(face) page.drawImage(face,{x:(RIGHT-32)*K,y:(H-48)*K,width:32*K,height:32*K});
-  y=26;
   const name=safe(data.name); let s=28; while(width(name,{f:B,s})>headW&&s>16) s--;
-  text(page,name,LEFT,y,{f:B,s,c:INK}); y+=8;
-  para(data.titel,{f:R,s:13.5,c:ACCENT},LEFT,headW,6); y+=1;
-  para(contactLine().join("  |  "),{f:R,s:10,c:GREY},LEFT,headW,4.8);
-  y=Math.max(y+2,face?54:0);
+  const to={f:R,s:13.5,c:"#ffc2ad"}, co={f:R,s:10,c:"#e4f1f3"};
+  const titleLines=wrap(data.titel,headW,to), contactLines=wrap(contactLine().join("  |  "),headW,co);
+  const bandH=Math.max(26+8+titleLines.length*6+1+contactLines.length*4.8+4, face?52:0);
+  box(0,0,210,bandH,ACCENT); box(0,bandH,210,1.6,WARM);
+  if(face){ const cy=bandH/2; dot(page,RIGHT-16,cy,17.2,"#ffffff"); page.drawImage(face,{x:(RIGHT-32)*K,y:(H-cy-16)*K,width:32*K,height:32*K}); }
+  y=26;
+  text(page,name,LEFT,y,{f:B,s,c:"#ffffff"}); y+=8;
+  titleLines.forEach(t=>{ text(page,t,LEFT,y,to); y+=6; }); y+=1;
+  contactLines.forEach(t=>{ text(page,t,LEFT,y,co); y+=4.8; });
+  y=bandH+8;
 
   const body={f:R,s:11,c:INK};
   if(data.profil){ heading(words().profil); para(data.profil,body); }
@@ -446,12 +451,12 @@ async function save(ext,blob){
 }
 $("docx").onclick=async()=>{
   try{
-    const D=window.docx, S={name:[36,true],title:[24,true,"1F4E8C"],small:[18,false,"566070"],h:[24,true,"1F4E8C"],eh:[21,true],p:[21],li:[21]};
+    const D=window.docx, S={name:[36,true],title:[24,true,"0F5C6E"],small:[18,false,"566070"],h:[24,true,"0F5C6E"],eh:[21,true],p:[21],li:[21]};
     let kids=lines().map(([k,t])=>{const [size,bold,color]=S[k];return new D.Paragraph({
       children:[new D.TextRun({text:t,size,bold:!!bold,color,font:"Calibri"})],
       bullet:k==="li"?{level:0}:undefined,
       spacing:{before:k==="h"?240:k==="eh"?120:0,after:k==="h"?80:20},
-      border:k==="h"?{bottom:{style:"single",size:6,color:"1F4E8C"}}:undefined,keepNext:k==="h"||k==="eh"});});
+      border:k==="h"?{bottom:{style:"single",size:6,color:"0F5C6E"}}:undefined,keepNext:k==="h"||k==="eh"});});
     if(photo) kids=[new D.Paragraph({alignment:"right",children:[new D.ImageRun({data:pngBytes(roundPhoto(photo)),transformation:{width:120,height:120}})]}),...kids];
     await save("docx",await D.Packer.toBlob(new D.Document({sections:[{properties:{page:{size:{width:11906,height:16838}}},children:kids}]})));
   }catch(e){ say("Die Word-Datei konnte nicht erstellt werden. Versuche es mit PDF."); }
