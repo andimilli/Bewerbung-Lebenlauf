@@ -1,6 +1,6 @@
 # Lebenslauf-Anpasser
 
-Passt einen Lebenslauf (PDF, DOCX, TXT) an eine Stellenanzeige an und exportiert ihn als PDF (Layout mit Seitenleiste, Foto und Zeitleiste) oder als einfache Word-Datei.
+Passt einen Lebenslauf (PDF, DOCX, TXT) an eine Stellenanzeige an und exportiert ihn als PDF (modernes, einspaltiges Layout mit Kurzprofil, optionalem Foto und Unterschrift) oder als einfache Word-Datei.
 
 ## Wichtig
 
@@ -17,3 +17,9 @@ Die Stellenanzeige wird über den Link gelesen. Das klappt nur, wenn die App in 
 Sonst oder bei Seiten hinter einem Login öffnet sich das Feld „Anzeigentext stattdessen einfügen“.
 
 Schrift: Teilmenge von Carlito (SIL Open Font License), in `index.html` eingebettet.
+
+## Lebenslauf-Format (Stand 12/2026)
+
+Einspaltig und antichronologisch, mit Standardüberschriften, Zeiträumen als MM/JJJJ, Sprach- und Kenntnisniveaus als Text statt Punkten, ohne Familienstand. Die App sucht nicht selbst im Internet; das Format ist fest eingebaut.
+
+Quellen: [karrierebibel.de](https://karrierebibel.de/moderner-lebenslauf/), [wbstraining.de](https://www.wbstraining.de/ratgeber/artikel/wie-erstelle-ich-einen-modernen-lebenslauf/)
