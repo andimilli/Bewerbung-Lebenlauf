@@ -101,7 +101,7 @@ details .hint{margin-top:8px}
 <p class="hint" id="jobinfo"><a id="open" target="_blank" rel="noopener" hidden>Anzeige in neuem Tab öffnen</a></p>
 <p class="hint or">oder</p>
 <textarea id="job" rows="7" placeholder="Text der Stellenanzeige hier einfügen (Aufgaben, Anforderungen, Firma)" aria-label="Text der Stellenanzeige"></textarea>
-<p class="hint">Ist beides ausgefüllt, wird der Text verwendet. Der Text ist auch nötig, wenn sich der Link nicht lesen lässt, zum Beispiel hinter einem Login.</p>
+<p class="hint">Ist beides ausgefüllt, wird der Text verwendet. Links liest die App nur in der Claude-Desktop-App mit kostenpflichtigem Plan. Sonst bitte den Text einfügen.</p>
 </section>
 
 <section class="step">
@@ -175,8 +175,8 @@ async function readJob(url,signal){
   return t;
 }
 const linkErr=e=>({
-  no_browser:"Den Link kann nur die Claude-Desktop-App lesen. Öffne die Anzeige, kopiere den Text und füge ihn in das Textfeld darunter ein.",
-  server_not_connected:"Den Link kann nur die Claude-Desktop-App lesen. Öffne die Anzeige, kopiere den Text und füge ihn in das Textfeld darunter ein.",
+  no_browser:"Der Link kann hier nicht gelesen werden. Dafür braucht es die Claude-Desktop-App und einen kostenpflichtigen Plan. Öffne die Anzeige, kopiere den Text und füge ihn in das Textfeld darunter ein.",
+  server_not_connected:"Der Link kann hier nicht gelesen werden. Dafür braucht es die Claude-Desktop-App und einen kostenpflichtigen Plan. Öffne die Anzeige, kopiere den Text und füge ihn in das Textfeld darunter ein.",
   too_short:"Auf dieser Seite war kaum Text zu finden (vielleicht ein Login oder eine Cookie-Abfrage). Bitte füge den Anzeigentext von Hand ein.",
   not_in_manifest:"Der Zugriff auf den Browser wurde nicht erlaubt. Du kannst den Anzeigentext auch von Hand einfügen.",
   approval_required:"Der Zugriff auf den Browser wurde nicht bestätigt. Du kannst den Anzeigentext auch von Hand einfügen.",
