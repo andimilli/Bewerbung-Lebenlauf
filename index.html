@@ -396,26 +396,37 @@ async function makePdf(){
   y=bandH+8;
 
   const body={f:R,s:11,c:INK};
+  /* Unterschrift: nie allein auf einer Seite. Was zuletzt kommt, wandert bei Platzmangel mit ihr um. */
+  const SIGMAX=290, sigW=sig?Math.min(48,16*sig.width/sig.height):0, sigH=sig?sigW*sig.height/sig.width:0;
+  const need=sig?4+sigH+5:0;
+  const keep=h=>{ if(sig&&y+h+need>SIGMAX&&y>40) newPage(); };
+  const rows=(t,o=body,w=W)=>wrap(t,w,o).length*5;
+  const secs=data.abschnitte.filter(a=>a.eintraege.length), tail=extras();
   if(data.profil){ heading(words().profil); para(data.profil,body); }
-  data.abschnitte.filter(a=>a.eintraege.length).forEach(a=>{
+  const entryH=e=>10.2+String(e.intro||"").split("\n").reduce((n,z)=>n+rows(z),0)+e.punkte.reduce((n,q)=>n+rows(q,body,W-5),0);
+  secs.forEach((a,i)=>{
+    const lastSec=!tail.length&&i===secs.length-1;
+    if(lastSec&&a.eintraege.length===1) keep(12.5+entryH(a.eintraege[0]));
     heading(a.ueberschrift);
-    a.eintraege.forEach(e=>{
+    a.eintraege.forEach((e,j)=>{
+      const last=lastSec&&j===a.eintraege.length-1;
+      if(last&&j) keep(entryH(e));
       room(22);
       para(e.rolle||e.firma,{f:B,s:11.5,c:INK},LEFT,W,5.2);
       para([e.rolle?e.firma:"",e.zeitraum].filter(Boolean).join("  |  "),{f:R,s:10,c:GREY},LEFT,W,5);
       if(e.intro) String(e.intro).split("\n").forEach(z=>para(z,z.trim().endsWith(":")?{f:B,s:11,c:INK}:body));
-      e.punkte.forEach(q=>para(q,body,LEFT+5,W-5,5,true));
+      e.punkte.forEach((q,k)=>{ if(last&&k===e.punkte.length-1) keep(rows(q,body,W-5)); para(q,body,LEFT+5,W-5,5,true); });
       y+=3;
     });
   });
-  extras().forEach(([h,t])=>{ heading(h); para(t,body); });
+  tail.forEach(([h,t],i)=>{ if(i===tail.length-1) keep(12.5+rows(t)); heading(h); para(t,body); });
 
   if(sig){
-    const img=await pdf.embedPng(pngBytes(sig)), w=Math.min(48,16*sig.width/sig.height), h=w*sig.height/sig.width;
-    room(h+14); y+=4;
-    page.drawImage(img,{x:LEFT*K,y:(H-y-h)*K,width:w*K,height:h*K}); y+=h+5;
+    const img=await pdf.embedPng(pngBytes(sig));
+    y+=4;
+    page.drawImage(img,{x:LEFT*K,y:(H-y-sigH)*K,width:sigW*K,height:sigH*K}); y+=sigH+5;
     const ort=(data.kontakt.adresse.split("\n").pop()||"").replace(/^.*\b\d{5}\s+/,"").trim();
-    para([ort,new Date().toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit",year:"numeric"})].filter(Boolean).join(", "),{f:R,s:10,c:GREY});
+    text(page,safe([ort,new Date().toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit",year:"numeric"})].filter(Boolean).join(", ")),LEFT,y,{f:R,s:10,c:GREY});
   }
   return pdf.save();
 }
