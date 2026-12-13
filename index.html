@@ -281,7 +281,7 @@ ${job}
     notes(); buildEditor(); await refresh(); say("Fertig. Bitte lies alles gegen, bevor du dich bewirbst.");
   }catch(e){
     const m={cancelled:"Abgebrochen.",not_granted:"Ohne deine Erlaubnis kann die App Claude nicht nutzen. Lade die Seite neu, um erneut gefragt zu werden.",rate_limited:"Nutzungslimit erreicht. Bitte versuche es später noch einmal.",prompt_too_large:"Die Texte sind zu lang. Bitte kürze den Anzeigentext unter „Anzeigentext stattdessen einfügen“.",invalid_json:"Die Antwort war unvollständig. Bitte klicke noch einmal auf „Lebenslauf anpassen“.",session_expired:"Bitte melde dich neu an."};
-    say(m[e.code]||"Das hat nicht geklappt. Bitte versuche es noch einmal.");
+    say(m[e.code]||"Das hat nicht geklappt. Bitte versuche es noch einmal. (Fehlercode: "+(e&&e.code||e&&e.message||"unbekannt")+")");
   }finally{ busy(false); }
 };
 $("stop").onclick=()=>ctl&&ctl.abort();
